@@ -174,7 +174,7 @@ body:not(.presentation-view) #viewerNav {display:none;}
   <button id="bReset" class="admin-only">문구 원래대로</button>
   <button id="bData" class="admin-only">데이터 원래대로</button>
 </div>
-<div style="display:flex;align-items:center;gap:10px;padding:5px 12px;background:#edf2f8;font:13px sans-serif;flex-wrap:wrap"><label>주차별 아카이브 <select id="weekSource"><option value="">첨부 W45 원본</option></select></label><button id="sheetRefresh">시트 새로고침</button><span role="status" id="sheetStatus">첨부 W45 원본</span></div><div id="viewerNav" aria-label="슬라이드 이동"><button id="bViewPrev" type="button">◀ 이전</button><span id="viewCounter" role="status" aria-live="polite">슬라이드 1 / 1</span><button id="bViewNext" type="button">다음 ▶</button></div><div id="tabs"></div>
+<div style="display:flex;align-items:center;gap:10px;padding:5px 12px;background:#edf2f8;font:13px sans-serif;flex-wrap:wrap"><label>주차별 아카이브 <select id="weekSource"><option value="">첨부 W45 원본</option></select></label><button id="sheetRefresh">시트 새로고침</button><button id="shareReport" type="button" title="앱 링크 공유">공유</button><span role="status" id="sheetStatus">첨부 W45 원본</span></div><div id="viewerNav" aria-label="슬라이드 이동"><button id="bViewPrev" type="button">◀ 이전</button><span id="viewCounter" role="status" aria-live="polite">슬라이드 1 / 1</span><button id="bViewNext" type="button">다음 ▶</button></div><div id="tabs"></div>
 <div id="main"><aside id="panel"></aside><section id="stage"></section></div>
 <div id="show"><div id="showwrap"></div><div id="showtop"><button id="showfs" title="전체 화면 켜기/끄기">전체화면</button><button id="showx" title="발표 종료 (Esc)">✕ 닫기</button></div><div id="showtip"></div><div id="showhud"><button id="showprev">◀ 이전</button><span id="showcnt"></span><button id="shownext">다음 ▶</button></div></div>
 <dialog id="adminGate" aria-labelledby="adminGateTitle">
@@ -2883,8 +2883,24 @@ async function synchronize(refresh){
     else{options(prior);status.textContent='조회 실패 · '+(prior||'첨부 W45 원본')+' 표시 중';}
   } finally{sel.disabled=$('sheetRefresh').disabled=false;}
 }
+async function shareReportLink(){
+  const url='https://jskimlam.github.io/petrochem-weekly-18/';
+  const data={title:'석유화학 18품목 위클리',url};
+  if(typeof navigator.share==='function'){
+    try{await navigator.share(data);return;}
+    catch(error){if(error.name==='AbortError')return;}
+  }
+  try{
+    if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(url);
+    toast('공유 링크를 복사했습니다. 원하는 곳에 붙여넣으세요.');
+  }catch{
+    window.prompt('아래 링크를 복사해 공유하세요.',url);
+  }
+}
 window.addEventListener('DOMContentLoaded',()=>{
   options('');$('sheetRefresh').onclick=()=>synchronize(true);
+  $('shareReport').onclick=shareReportLink;
   $('weekSource').onchange=()=>synchronize(false);
   synchronize(true);
 });
